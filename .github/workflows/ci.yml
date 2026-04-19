@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install detector deps
+        run: pip install -r services/detector/requirements.txt -r tests/requirements.txt
+
+      - name: Install ruff
+        run: pip install ruff==0.3.0
+
+      - name: Ruff lint
+        run: ruff check services/ tests/
+
+      - name: Pytest
+        run: PYTHONPATH=services/detector python -m pytest tests/ -v
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+    strategy:
+      matrix:
+        service: [producer, detector, alerter]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ${{ matrix.service }}
+        run: docker build services/${{ matrix.service }}

@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  labels:
+    {{- include "log-anomaly.labels" . | nindent 4 }}
+data:
+  KAFKA_BOOTSTRAP: {{ .Values.kafka.bootstrap | quote }}
+  LOGS_TOPIC: {{ .Values.kafka.logsTopic | quote }}
+  ALERTS_TOPIC: {{ .Values.kafka.alertsTopic | quote }}
+  WINDOW_SECONDS: {{ .Values.detector.windowSeconds | quote }}
+  WARMUP_WINDOWS: {{ .Values.detector.warmupWindows | quote }}
+  REFIT_EVERY: {{ .Values.detector.refitEvery | quote }}
+  CONTAMINATION: {{ .Values.detector.contamination | quote }}
+  Z_THRESHOLD: {{ .Values.detector.zThreshold | quote }}
+  EVENT_RATE: {{ .Values.producer.eventRate | quote }}
+  DEMO_MODE: {{ .Values.producer.demoMode | quote }}

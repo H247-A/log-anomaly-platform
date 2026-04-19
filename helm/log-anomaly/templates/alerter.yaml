@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-alerter
+  labels:
+    {{- include "log-anomaly.labels" . | nindent 4 }}
+    app.kubernetes.io/component: alerter
+spec:
+  replicas: {{ .Values.alerter.replicas }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: alerter
+  template:
+    metadata:
+      labels:
+        {{- include "log-anomaly.labels" . | nindent 8 }}
+        app.kubernetes.io/component: alerter
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.alerter.metricsPort | quote }}
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: alerter
+          image: {{ include "log-anomaly.image" (dict "Values" .Values "name" "alerter") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: metrics
+              containerPort: {{ .Values.alerter.metricsPort }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-config
+          env:
+            - name: METRICS_PORT
+              value: {{ .Values.alerter.metricsPort | quote }}
+            {{- if .Values.alerter.webhookUrl }}
+            - name: ALERT_WEBHOOK
+              value: {{ .Values.alerter.webhookUrl | quote }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.alerter.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-alerter
+  labels:
+    {{- include "log-anomaly.labels" . | nindent 4 }}
+    app.kubernetes.io/component: alerter
+spec:
+  selector:
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: alerter
+  ports:
+    - name: metrics
+      port: {{ .Values.alerter.metricsPort }}
+      targetPort: metrics

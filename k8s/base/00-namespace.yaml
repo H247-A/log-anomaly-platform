@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: log-anomaly
+  labels:
+    app.kubernetes.io/part-of: log-anomaly-platform
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: log-anomaly
+data:
+  KAFKA_BOOTSTRAP: "kafka:9092"
+  LOGS_TOPIC: "logs"
+  ALERTS_TOPIC: "alerts"
+  WINDOW_SECONDS: "10"
+  WARMUP_WINDOWS: "30"
+  REFIT_EVERY: "180"
+  CONTAMINATION: "0.05"
+  Z_THRESHOLD: "3.0"
+  EVENT_RATE: "500"
+  DEMO_MODE: "true"

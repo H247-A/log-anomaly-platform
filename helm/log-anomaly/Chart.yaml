@@ -1,0 +1,11 @@
+apiVersion: v2
+name: log-anomaly
+description: Distributed log analytics and anomaly detection platform
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - observability
+  - anomaly-detection
+  - kafka
+  - machine-learning

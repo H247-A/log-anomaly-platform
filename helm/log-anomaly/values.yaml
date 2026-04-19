@@ -1,0 +1,56 @@
+# Default values for log-anomaly chart.
+
+image:
+  registry: ""
+  tag: latest
+  pullPolicy: IfNotPresent
+
+kafka:
+  bootstrap: kafka:9092
+  logsTopic: logs
+  alertsTopic: alerts
+
+detector:
+  replicas: 1
+  windowSeconds: 10
+  warmupWindows: 30
+  refitEvery: 180
+  contamination: 0.05
+  zThreshold: 3.0
+  metricsPort: 8000
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 1
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+
+producer:
+  replicas: 1
+  eventRate: 500
+  demoMode: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+alerter:
+  replicas: 1
+  metricsPort: 8001
+  webhookUrl: ""  # optional Slack webhook
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
